@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Chip Ecosystem — Interactive Roadmap</title>
+<style>
+:root {
+  --bg: #06080f;
+  --surface: #0d1117;
+  --card: #111827;
+  --card2: #161d2d;
+  --border: #1e2d45;
+  --accent: #3b82f6;
+  --accent2: #6366f1;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --pink: #ec4899;
+  --cyan: #06b6d4;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --dim: #94a3b8;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, #060d1f 0%, #0a1628 50%, #06080f 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 60px 36px;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(59,130,246,0.12), transparent);
+  pointer-events:none;
+}
+.header-grid { display:grid; grid-template-columns:1fr auto; align-items:center; gap:40px; }
+header h1 { font-size:32px; font-weight:800; letter-spacing:-0.5px; }
+header h1 span { background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+header p { color:var(--dim); font-size:14px; margin-top:8px; line-height:1.6; max-width:600px; }
+.header-stats { display:flex; gap:24px; flex-shrink:0; }
+.hstat { text-align:center; }
+.hstat .n { font-size:28px; font-weight:800; background:linear-gradient(135deg,#3b82f6,#8b5cf6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hstat .l { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* ── LAYOUT ── */
+.layout { display:grid; grid-template-columns:1fr 420px; min-height:calc(100vh - 180px); }
+
+/* ── PIPELINE ── */
+.pipeline { padding:40px 30px 60px 60px; overflow-y:auto; }
+
+.filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
+.filter-btn {
+  padding:6px 16px; border-radius:20px; border:1px solid var(--border);
+  background:transparent; color:var(--muted); font-size:12px; cursor:pointer;
+  font-family:inherit; transition:all 0.15s;
+}
+.filter-btn:hover { border-color:var(--accent); color:var(--accent); }
+.filter-btn.on { background:var(--accent); border-color:var(--accent); color:white; font-weight:600; }
+
+.stage {
+  display:grid; grid-template-columns:60px 1fr;
+  gap:0 20px; margin-bottom:4px; cursor:pointer;
+  position:relative;
+}
+
+/* connector line */
+.stage:not(:last-child) .connector {
+  position:absolute; left:29px; top:60px; bottom:-4px;
+  width:2px; background:var(--border);
+  z-index:0;
+}
+.stage.active:not(:last-child) .connector { background: linear-gradient(180deg, var(--stage-color), var(--border)); }
+
+.stage-left { display:flex; flex-direction:column; align-items:center; z-index:1; }
+.stage-num {
+  width:52px; height:52px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+  border:2px solid var(--border);
+  background: var(--card);
+  transition: all 0.2s;
+  position:relative; z-index:2;
+}
+.stage.active .stage-num {
+  border-color: var(--stage-color);
+  box-shadow: 0 0 20px var(--stage-glow);
+  background: var(--card2);
+}
+
+.stage-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:16px 20px;
+  margin-bottom:12px; transition:all 0.2s;
+  position:relative; overflow:hidden;
+}
+.stage-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px; background: var(--stage-color);
+  opacity:0; transition:opacity 0.2s;
+}
+.stage.active .stage-card {
+  border-color: var(--stage-color);
+  background: var(--card2);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.stage.active .stage-card::before { opacity:1; }
+.stage-card:hover { border-color:var(--muted); }
+
+.stage-header { display:flex; justify-content:space-between; align-items:flex-start; }
+.stage-title { font-size:15px; font-weight:700; color:var(--text); }
+.stage-subtitle { font-size:12px; color:var(--muted); margin-top:3px; }
+.stage-badge {
+  padding:3px 10px; border-radius:12px; font-size:11px; font-weight:600;
+  background:color-mix(in srgb, var(--stage-color) 15%, transparent);
+  color:var(--stage-color); white-space:nowrap; margin-left:12px; flex-shrink:0;
+}
+.stage-companies {
+  display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;
+}
+.co-chip {
+  padding:3px 10px; border-radius:6px; font-size:11px; font-weight:600;
+  background: rgba(255,255,255,0.04); border:1px solid var(--border);
+  color:var(--dim); cursor:pointer; transition:all 0.15s; white-space:nowrap;
+}
+.co-chip:hover { background:rgba(59,130,246,0.1); border-color:var(--accent); color:var(--accent); }
+.co-chip.featured { background:color-mix(in srgb, var(--stage-color) 12%, transparent); border-color:color-mix(in srgb, var(--stage-color) 40%, transparent); color:var(--stage-color); }
+
+/* ── DETAIL PANEL ── */
+.detail-panel {
+  background: var(--surface); border-left:1px solid var(--border);
+  overflow-y:auto; position:sticky; top:0; height:calc(100vh - 0px);
+  max-height:100vh;
+}
+.panel-inner { padding:32px; }
+.panel-placeholder {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:100%; color:var(--muted); text-align:center; padding:40px;
+}
+.panel-placeholder .icon { font-size:48px; margin-bottom:16px; opacity:0.4; }
+.panel-placeholder p { font-size:14px; line-height:1.7; }
+
+.panel-stage-icon { font-size:40px; margin-bottom:12px; }
+.panel-stage-name { font-size:22px; font-weight:800; color:var(--text); margin-bottom:4px; }
+.panel-stage-cat {
+  display:inline-block; padding:4px 14px; border-radius:20px; font-size:12px; font-weight:600;
+  background:color-mix(in srgb, var(--stage-color) 15%, transparent);
+  color:var(--stage-color); margin-bottom:16px;
+}
+.panel-desc { font-size:13px; color:var(--dim); line-height:1.8; margin-bottom:24px; }
+
+.panel-section { margin-bottom:24px; }
+.panel-section-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:12px; }
+
+.fact-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.fact-box { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; }
+.fact-box .fv { font-size:18px; font-weight:800; color:var(--stage-color); }
+.fact-box .fl { font-size:11px; color:var(--muted); margin-top:3px; }
+
+.company-list { display:flex; flex-direction:column; gap:8px; }
+.company-item {
+  background:var(--card); border:1px solid var(--border); border-radius:8px;
+  padding:12px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;
+}
+.company-item .ci-flag { font-size:18px; }
+.company-item .ci-name { font-size:13px; font-weight:700; color:var(--text); }
+.company-item .ci-sub  { font-size:11px; color:var(--muted); margin-top:2px; }
+.company-item .ci-ticker {
+  font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px;
+  background:color-mix(in srgb, var(--stage-color) 12%, transparent);
+  color:var(--stage-color); white-space:nowrap;
+}
+
+.why-box { background:color-mix(in srgb, var(--stage-color) 6%, var(--card)); border:1px solid color-mix(in srgb, var(--stage-color) 20%, transparent); border-radius:8px; padding:16px; }
+.why-box p { font-size:12px; color:var(--dim); line-height:1.8; }
+.why-box strong { color:var(--text); }
+
+.flow-arrow { text-align:center; color:var(--muted); font-size:20px; margin:4px 0; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* Tooltip */
+.tooltip {
+  position:fixed; background:#1e2d45; border:1px solid #2d4165; border-radius:8px;
+  padding:8px 12px; font-size:12px; color:var(--text); pointer-events:none;
+  z-index:1000; max-width:240px; line-height:1.5; opacity:0; transition:opacity 0.1s;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-grid">
+    <div>
+      <h1>The <span>AI Chip Ecosystem</span></h1>
+      <p>An interactive journey from sand and rare earth minerals to the GPUs powering large language models — every layer, every key player, explained.</p>
+    </div>
+    <div class="header-stats">
+      <div class="hstat"><div class="n">16</div><div class="l">Layers</div></div>
+      <div class="hstat"><div class="n">90+</div><div class="l">Companies</div></div>
+      <div class="hstat"><div class="n">$3T+</div><div class="l">Market Value</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ══ PIPELINE ══ -->
+  <div class="pipeline">
+
+    <div class="filter-bar">
+      <button class="filter-btn on" onclick="filterStages('all',this)">All Layers</button>
+      <button class="filter-btn" onclick="filterStages('materials',this)">Raw Materials</button>
+      <button class="filter-btn" onclick="filterStages('equipment',this)">Equipment</button>
+      <button class="filter-btn" onclick="filterStages('design',this)">Design & IP</button>
+      <button class="filter-btn" onclick="filterStages('fab',this)">Fabrication</button>
+      <button class="filter-btn" onclick="filterStages('packaging',this)">Packaging</button>
+      <button class="filter-btn" onclick="filterStages('system',this)">Systems & Cloud</button>
+    </div>
+
+    <div id="pipeline"></div>
+  </div>
+
+  <!-- ══ DETAIL PANEL ══ -->
+  <div class="detail-panel">
+    <div id="panelContent">
+      <div class="panel-placeholder" style="height:100vh">
+        <div class="icon">🔬</div>
+        <p><strong style="color:var(--text)">Click any layer</strong> to explore<br>its technology, key players,<br>and role in the AI supply chain.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const STAGES = [
+  {
+    id:1, emoji:'⛏️', name:'Raw Materials', cat:'materials', color:'#10b981', glow:'rgba(16,185,129,0.25)',
+    badge:'Layer 1', subtitle:'Earth → Refinery',
+    desc:`Everything begins underground. Silicon (from quartz), rare earth elements, cobalt, lithium, copper, tungsten, and ultra-pure chemicals are extracted from mines on every continent. These raw inputs are the atoms from which all semiconductors are built — without them, no chip can exist. The quality and purity of these materials directly determines the performance ceiling of the final chip.`,
+    whyMatters:`<strong>AI's Hidden Dependency:</strong> A single A100 GPU requires over 50 different elements. China controls ~60% of rare earth production and ~80% of rare earth processing — making raw material supply chains a top geopolitical concern for AI development.`,
+    facts:[
+      { v:'50+', l:'Elements per GPU' },
+      { v:'~60%', l:'China rare earth share' },
+      { v:'$200B+', l:'Global mining market' },
+      { v:'2–5 yrs', l:'Mine-to-chip lag' },
+    ],
+    companies:[
+      { flag:'🇦🇺', name:'BHP Group', ticker:'BHP', sub:'Copper, nickel, iron — largest miner globally' },
+      { flag:'🇦🇺', name:'Rio Tinto', ticker:'RIO', sub:'Aluminum, copper, lithium mining & refining' },
+      { flag:'🇺🇸', name:'Freeport-McMoRan', ticker:'FCX', sub:'World\'s largest publicly traded copper producer' },
+      { flag:'🇺🇸', name:'Albemarle', ticker:'ALB', sub:'#1 global lithium producer for batteries & chips' },
+      { flag:'🇺🇸', name:'MP Materials', ticker:'MP', sub:'Only rare earth miner in North America (Mountain Pass)' },
+      { flag:'🇨🇳', name:'China Molybdenum', ticker:'3993.HK', sub:'Cobalt, niobium, molybdenum supply' },
+      { flag:'🇨🇱', name:'Codelco', ticker:'Private', sub:'State-owned; world\'s largest copper producer' },
+    ]
+  },
+  {
+    id:2, emoji:'🪨', name:'Silicon Wafer Production', cat:'materials', color:'#06b6d4', glow:'rgba(6,182,212,0.25)',
+    badge:'Layer 2', subtitle:'Sand → Pure Silicon Wafers',
+    desc:`Quartz sand (SiO₂) is refined into polysilicon with purity of 99.9999999% — "nine nines." This ultra-pure silicon is melted and grown into cylindrical ingots via the Czochralski process, then sliced into wafers 0.7mm thin, polished to atomic flatness. These wafers — 200mm or 300mm discs — are the blank canvas on which billions of transistors will be etched. The wafer quality is measured in defects per cm², and top-tier fabs demand near-zero defect counts.`,
+    whyMatters:`<strong>Oligopoly Alert:</strong> Just two Japanese companies — Shin-Etsu and Sumco — control over 50% of the global silicon wafer market. Any disruption cascades instantly to every chipmaker on earth.`,
+    facts:[
+      { v:'99.9999999%', l:'Silicon purity required' },
+      { v:'300mm', l:'Advanced wafer diameter' },
+      { v:'~$200', l:'Cost per 300mm wafer' },
+      { v:'~50%', l:'Shin-Etsu + Sumco share' },
+    ],
+    companies:[
+      { flag:'🇯🇵', name:'Shin-Etsu Chemical', ticker:'4063.T', sub:'World\'s #1 silicon wafer producer; ~30% global share' },
+      { flag:'🇯🇵', name:'Sumco Corporation', ticker:'3436.T', sub:'#2 globally; supplies TSMC, Samsung, Intel' },
+      { flag:'🇩🇪', name:'Siltronic', ticker:'WAF.DE', sub:'European wafer leader; acquired by GlobalWafers attempt failed' },
+      { flag:'🇹🇼', name:'GlobalWafers', ticker:'6488.TW', sub:'3rd largest; acquired Siltronic partially' },
+      { flag:'🇰🇷', name:'SK Siltron', ticker:'Private', sub:'SK Group subsidiary; key Samsung supplier' },
+      { flag:'🇩🇪', name:'Wacker Chemie', ticker:'WCH.DE', sub:'Polysilicon and specialty chemicals' },
+    ]
+  },
+  {
+    id:3, emoji:'🧪', name:'Semiconductor Chemicals & Gases', cat:'materials', color:'#8b5cf6', glow:'rgba(139,92,246,0.25)',
+    badge:'Layer 3', subtitle:'Ultra-pure process materials',
+    desc:`Chip manufacturing consumes hundreds of specialty chemicals and ultra-pure gases at every step. Photoresists (light-sensitive coatings), etchants, CMP (chemical mechanical planarization) slurries, deposition precursors, and dopants must be manufactured to extraordinary specifications — a single part-per-billion contamination can destroy an entire batch of wafers. Special gases like nitrogen trifluoride, silane, and argon are used in massive quantities for deposition and etching processes.`,
+    whyMatters:`<strong>The Invisible Choke Point:</strong> Japan controls critical photoresist supply. In 2019, Japan restricted exports to South Korea, nearly halting Samsung and SK Hynix production — demonstrating how chemical suppliers can weaponize supply chains.`,
+    facts:[
+      { v:'500+', l:'Chemicals per chip process' },
+      { v:'1 ppb', l:'Max contamination tolerance' },
+      { v:'$60B+', l:'Global semi-chemicals market' },
+      { v:'~90%', l:'Japan photoresist share' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'Entegris', ticker:'ENTG', sub:'Filtration, chemicals, materials integrity for chips' },
+      { flag:'🇺🇸', name:'Air Products', ticker:'APD', sub:'Industrial gases; NF₃, H₂, specialty gases for fabs' },
+      { flag:'🇩🇪', name:'Linde', ticker:'LIN', sub:'Largest industrial gas company; global fab supplier' },
+      { flag:'🇯🇵', name:'JSR Corporation', ticker:'4185.T', sub:'Photoresists & semiconductor materials (acquired by govt)' },
+      { flag:'🇯🇵', name:'Tokyo Ohka Kogyo', ticker:'4186.T', sub:'Photoresists and high-purity chemicals' },
+      { flag:'🇺🇸', name:'Dupont', ticker:'DD', sub:'Advanced photoresists, CMP pads & slurries' },
+      { flag:'🇺🇸', name:'CMC Materials (Cabot)', ticker:'CCMP', sub:'CMP slurries and polishing solutions' },
+    ]
+  },
+  {
+    id:4, emoji:'📐', name:'EDA Software & IP Cores', cat:'design', color:'#f59e0b', glow:'rgba(245,158,11,0.25)',
+    badge:'Layer 4', subtitle:'The blueprint layer',
+    desc:`Before a chip is manufactured, it must be designed. Electronic Design Automation (EDA) tools are the software used by chip architects to design, simulate, verify, and optimize circuits with billions of transistors. No human can manually design a modern chip — EDA software automates the placement of transistors, routing of wires, and verification of electrical behavior. IP (intellectual property) cores — pre-designed functional blocks like CPUs, memory controllers, and interfaces — are licensed and assembled into chips, dramatically reducing design time and cost.`,
+    whyMatters:`<strong>The US Export Weapon:</strong> Synopsys and Cadence alone control ~80% of EDA software. The US has used EDA export restrictions to prevent Chinese companies from designing advanced chips — effectively a kill switch for any chip program worldwide.`,
+    facts:[
+      { v:'~80%', l:'Synopsys + Cadence EDA share' },
+      { v:'$15B+', l:'Annual EDA market size' },
+      { v:'1B+', l:'Transistors per chip design' },
+      { v:'2–4 yrs', l:'Chip design cycle' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'Synopsys', ticker:'SNPS', sub:'#1 EDA; also acquired Ansys for simulation' },
+      { flag:'🇺🇸', name:'Cadence Design Systems', ticker:'CDNS', sub:'#2 EDA; Virtuoso for analog, Innovus for digital' },
+      { flag:'🇬🇧', name:'Arm Holdings', ticker:'ARM', sub:'Dominant CPU IP licensor; ~99% of mobile chips use Arm' },
+      { flag:'🇩🇪', name:'Siemens EDA (Mentor)', ticker:'SIE.DE', sub:'PCB and system-level design tools' },
+      { flag:'🇺🇸', name:'Ansys', ticker:'ANSS', sub:'Multi-physics simulation; acquired by Synopsys (pending)' },
+      { flag:'🇺🇸', name:'Rambus', ticker:'RMBS', sub:'Memory interface IP and security IP' },
+    ]
+  },
+  {
+    id:5, emoji:'🖨️', name:'Photomasks', cat:'equipment', color:'#ec4899', glow:'rgba(236,72,153,0.25)',
+    badge:'Layer 5', subtitle:'Circuit patterns on quartz',
+    desc:`A photomask is a fused quartz plate with an opaque chrome pattern representing one layer of a chip's circuit. Light shines through the mask onto the wafer, transferring the pattern. A modern chip may require 80–100 masks per production run, each costing $100,000–$1M for EUV masks. These must be perfect — a single defect on a mask means that defect is printed on every chip in a production run. Masks are inspected, repaired, and cleaned with extraordinary precision before use.`,
+    whyMatters:`<strong>EUV Masks:</strong> Extreme ultraviolet lithography masks are the most complex manufactured objects ever created. Each one can cost over $1M, and the inspection systems that verify them cost $100M+.`,
+    facts:[
+      { v:'80–100', l:'Masks per chip design' },
+      { v:'$1M+', l:'Cost of EUV mask' },
+      { v:'<1nm', l:'Defect size detected' },
+      { v:'6–8 wks', l:'Mask production time' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'Photronics', ticker:'PLAB', sub:'#1 independent photomask maker globally' },
+      { flag:'🇯🇵', name:'Toppan Holdings', ticker:'7911.T', sub:'Photomasks and advanced packaging materials' },
+      { flag:'🇯🇵', name:'DNP (Dai Nippon)', ticker:'7912.T', sub:'Photomasks and display components' },
+      { flag:'🇩🇪', name:'Carl Zeiss', ticker:'Private', sub:'Optics for mask inspection and lithography systems' },
+      { flag:'🇺🇸', name:'KLA Corporation', ticker:'KLAC', sub:'Mask inspection systems; defect review equipment' },
+    ]
+  },
+  {
+    id:6, emoji:'💡', name:'Lithography Equipment', cat:'equipment', color:'#3b82f6', glow:'rgba(59,130,246,0.25)',
+    badge:'Layer 6', subtitle:'The most complex machines ever built',
+    desc:`Lithography is the process of printing circuit patterns onto wafers using light. ASML's EUV (Extreme Ultraviolet) machines generate light at 13.5nm wavelength — shorter than any visible light — to print features just a few nanometers wide. Each EUV machine contains 100,000+ precision components, weighs 180 tonnes, fills a room, and costs $380M. They must be shipped in 40 cargo containers and take months to install. Only ASML makes EUV machines. Without them, no chips beyond 7nm can be manufactured. This is arguably the single most strategically critical chokepoint in the entire technology supply chain.`,
+    whyMatters:`<strong>The World's Only Supplier:</strong> ASML has a monopoly on EUV lithography. The US has pressured the Dutch government to ban ASML from selling EUV machines to China — potentially freezing China's advanced chip ambitions for a decade.`,
+    facts:[
+      { v:'$380M', l:'Cost per EUV machine' },
+      { v:'180 tonnes', l:'Weight of EUV system' },
+      { v:'13.5nm', l:'EUV light wavelength' },
+      { v:'~60', l:'EUV machines shipped/year' },
+    ],
+    companies:[
+      { flag:'🇳🇱', name:'ASML', ticker:'ASML', sub:'Sole EUV maker; duopoly in DUV. Most critical company in AI.' },
+      { flag:'🇯🇵', name:'Nikon', ticker:'7731.T', sub:'DUV (deep UV) lithography; no EUV capability' },
+      { flag:'🇯🇵', name:'Canon', ticker:'7751.T', sub:'Nanoimprint lithography (NIL) for leading-edge' },
+      { flag:'🇩🇪', name:'Zeiss SMT', ticker:'Private', sub:'Makes the optics inside every ASML EUV machine' },
+      { flag:'🇳🇱', name:'Cymer (ASML)', ticker:'ASML', sub:'Laser light source inside EUV — ASML subsidiary' },
+    ]
+  },
+  {
+    id:7, emoji:'🔧', name:'Semiconductor Equipment', cat:'equipment', color:'#6366f1', glow:'rgba(99,102,241,0.25)',
+    badge:'Layer 7', subtitle:'Deposition, etch, inspection',
+    desc:`Beyond lithography, hundreds of other machines are needed to build a chip. Chemical Vapor Deposition (CVD) and Atomic Layer Deposition (ALD) machines deposit ultra-thin films of material. Reactive Ion Etching (RIE) machines carve away material with plasma. Chemical Mechanical Planarization (CMP) polishes surfaces flat. Ion implanters dope silicon with specific elements. Metrology and inspection tools verify every step. A leading-edge fab houses $10–20B worth of equipment across these categories, with individual machines costing $5M–$20M each.`,
+    whyMatters:`<strong>The Equipment Oligopoly:</strong> Applied Materials, Lam Research, and KLA (all US-listed) plus Tokyo Electron control ~90% of the non-lithography equipment market. US export controls on these tools have become a primary weapon against China's chip ambitions.`,
+    facts:[
+      { v:'$20B+', l:'Equipment in a leading fab' },
+      { v:'$5–20M', l:'Cost per machine' },
+      { v:'700+', l:'Process steps per chip' },
+      { v:'~90%', l:'AMAT+Lam+KLA+TEL share' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'Applied Materials', ticker:'AMAT', sub:'#1 semi equipment; CVD, PVD, CMP, ion implant' },
+      { flag:'🇺🇸', name:'Lam Research', ticker:'LRCX', sub:'#1 in etch and deposition equipment' },
+      { flag:'🇺🇸', name:'KLA Corporation', ticker:'KLAC', sub:'#1 in process control, inspection, metrology' },
+      { flag:'🇯🇵', name:'Tokyo Electron (TEL)', ticker:'8035.T', sub:'#3 globally; coater/developers, thermal systems' },
+      { flag:'🇳🇱', name:'ASM International', ticker:'ASM.AS', sub:'ALD (atomic layer deposition) leader' },
+      { flag:'🇺🇸', name:'Onto Innovation', ticker:'ONTO', sub:'Advanced packaging inspection and metrology' },
+      { flag:'🇺🇸', name:'Axcelis Technologies', ticker:'ACLS', sub:'Ion implantation equipment' },
+    ]
+  },
+  {
+    id:8, emoji:'🏭', name:'Chip Fabrication (Foundries)', cat:'fab', color:'#ef4444', glow:'rgba(239,68,68,0.25)',
+    badge:'Layer 8', subtitle:'Where chips are born',
+    desc:`This is where it all comes together. Chip fabrication (or "fab") is the manufacturing process where all the equipment above is used in sequence to build integrated circuits on silicon wafers. A single wafer passes through 700+ process steps over 3–4 months. Foundries (contract manufacturers) do this for fabless chip designers. TSMC alone manufactures chips for Apple, NVIDIA, AMD, Qualcomm, and hundreds of others. Leading-edge fabs cost $20–30B to build and require years to reach full yield. The most advanced process nodes today are 2nm and 3nm.`,
+    whyMatters:`<strong>Taiwan Concentration Risk:</strong> TSMC makes ~90% of the world's most advanced chips (sub-7nm). A disruption to Taiwan — earthquake, conflict, or blockade — would halt global AI hardware production within months. This "Taiwan risk" is the defining geopolitical concern of the semiconductor era.`,
+    facts:[
+      { v:'~90%', l:'TSMC advanced chip share' },
+      { v:'$30B+', l:'Cost to build a leading fab' },
+      { v:'3–4 months', l:'Wafer manufacturing time' },
+      { v:'700+', l:'Process steps per chip' },
+    ],
+    companies:[
+      { flag:'🇹🇼', name:'TSMC', ticker:'TSM', sub:'Undisputed #1; 3nm, 2nm. Makes chips for Apple, NVIDIA, AMD' },
+      { flag:'🇰🇷', name:'Samsung Foundry', ticker:'005930.KS', sub:'#2 foundry; 3nm GAA; also an IDM' },
+      { flag:'🇺🇸', name:'Intel Foundry', ticker:'INTC', sub:'Rebuilding foundry business; Intel 18A process node' },
+      { flag:'🇺🇸', name:'GlobalFoundries', ticker:'GFS', sub:'Specialty nodes (22nm–180nm); auto & defense focus' },
+      { flag:'🇨🇳', name:'SMIC', ticker:'688981.SH', sub:'China\'s leading foundry; max ~7nm (limited by export controls)' },
+      { flag:'🇹🇼', name:'UMC', ticker:'UMC', sub:'Mature node specialist; strong in 28nm and above' },
+    ]
+  },
+  {
+    id:9, emoji:'🧠', name:'Memory Chips (DRAM & HBM)', cat:'fab', color:'#f97316', glow:'rgba(249,115,22,0.25)',
+    badge:'Layer 9', subtitle:'The AI chip\'s memory system',
+    desc:`Every AI chip needs fast memory. DRAM (Dynamic Random Access Memory) is used as working memory. For AI training and inference, High Bandwidth Memory (HBM) — DRAM stacked in 3D using Through-Silicon Vias (TSVs) — is placed directly next to the GPU die. The NVIDIA H100 uses 80GB of HBM3 delivering 3.35 TB/s of memory bandwidth. Without HBM, training large language models would take 10x longer. SK Hynix currently supplies ~70% of HBM for NVIDIA — making it arguably the second most important company in the AI chip stack after TSMC. NAND flash provides longer-term storage.`,
+    whyMatters:`<strong>HBM Bottleneck:</strong> The AI boom has created an HBM shortage. SK Hynix, Samsung, and Micron are all racing to expand HBM production, but capacity takes 18–24 months to build. HBM supply is currently gating NVIDIA GPU production.`,
+    facts:[
+      { v:'3.35 TB/s', l:'H100 HBM3 bandwidth' },
+      { v:'80GB', l:'HBM in NVIDIA H100' },
+      { v:'~70%', l:'SK Hynix HBM market share' },
+      { v:'10x', l:'HBM vs DDR5 bandwidth' },
+    ],
+    companies:[
+      { flag:'🇰🇷', name:'SK Hynix', ticker:'000660.KS', sub:'#1 HBM supplier; NVIDIA\'s primary HBM partner for AI' },
+      { flag:'🇰🇷', name:'Samsung Electronics', ticker:'005930.KS', sub:'#2 HBM; also NAND #1; working to qualify for NVIDIA' },
+      { flag:'🇺🇸', name:'Micron Technology', ticker:'MU', sub:'#3 HBM; only US DRAM maker; ramping HBM3E' },
+    ]
+  },
+  {
+    id:10, emoji:'💻', name:'Fabless Chip Design (AI Chips)', cat:'design', color:'#a855f7', glow:'rgba(168,85,247,0.25)',
+    badge:'Layer 10', subtitle:'Designing the AI engines',
+    desc:`Fabless companies design chips without owning fabs — they outsource manufacturing to TSMC and others. This is where AI chips are born architecturally: NVIDIA's GPU architecture pioneered parallel computing for AI training; Google's TPUs are purpose-built for matrix math; Amazon's Trainium powers AWS AI training. The chip design team creates RTL (Register Transfer Level) code describing the chip's logic, runs it through EDA tools for synthesis and place-and-route, then "tapes out" the design to the foundry. The most advanced designs have over 80 billion transistors.`,
+    whyMatters:`<strong>NVIDIA's Moat:</strong> NVIDIA doesn't just make hardware — its CUDA software ecosystem, built over 15 years, creates switching costs that make it nearly impossible for customers to migrate to competing hardware, even if AMD or Intel chips match on raw specs.`,
+    facts:[
+      { v:'80B+', l:'Transistors in H100' },
+      { v:'$4B+', l:'Cost to design leading chip' },
+      { v:'~80%', l:'NVIDIA AI chip market share' },
+      { v:'2–4 yrs', l:'Design to production' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'NVIDIA', ticker:'NVDA', sub:'H100/B200 GPUs; CUDA ecosystem; ~80% AI training market' },
+      { flag:'🇺🇸', name:'AMD', ticker:'AMD', sub:'MI300X AI GPU; CPU EPYC for data centers; ROCm software' },
+      { flag:'🇺🇸', name:'Intel', ticker:'INTC', sub:'Gaudi AI accelerators; Xeon CPUs; rebuilding GPU business' },
+      { flag:'🇬🇧', name:'Qualcomm', ticker:'QCOM', sub:'AI chips for mobile (Snapdragon) and edge devices' },
+      { flag:'🇺🇸', name:'Broadcom', ticker:'AVGO', sub:'Custom AI ASICs for Google (TPU), Meta; networking chips' },
+      { flag:'🇺🇸', name:'Marvell Technology', ticker:'MRVL', sub:'Custom AI silicon for hyperscalers; networking' },
+      { flag:'🇺🇸', name:'Google (Alphabet)', ticker:'GOOGL', sub:'TPU v5; custom AI chips for Cloud and Search' },
+      { flag:'🇺🇸', name:'Amazon (AWS)', ticker:'AMZN', sub:'Trainium (training) and Inferentia (inference) chips' },
+      { flag:'🇺🇸', name:'Microsoft', ticker:'MSFT', sub:'Maia 100 AI accelerator; partnered with OpenAI' },
+      { flag:'🇺🇸', name:'Apple', ticker:'AAPL', sub:'M4/A18 SoC with Neural Engine; on-device AI leader' },
+      { flag:'🇬🇧', name:'Graphcore', ticker:'Private', sub:'IPU architecture; acquired by SoftBank' },
+      { flag:'🇺🇸', name:'Cerebras Systems', ticker:'CBRS', sub:'Wafer-Scale Engine; largest chip ever made' },
+    ]
+  },
+  {
+    id:11, emoji:'📦', name:'Advanced Packaging & Testing', cat:'packaging', color:'#14b8a6', glow:'rgba(20,184,166,0.25)',
+    badge:'Layer 11', subtitle:'Assembling chip stacks',
+    desc:`After fabrication, chips must be packaged — protected and connected to the outside world. Advanced packaging like TSMC's CoWoS (Chip on Wafer on Substrate) stacks the GPU die and HBM memory side-by-side on a silicon interposer using microscopic bumps. Intel's Foveros and EMIB technologies stack dies vertically. This "chiplet" approach allows designers to combine multiple smaller dies into one powerful package, improving yield and performance. Testing verifies that every chip works correctly before shipment — advanced testers can run millions of operations per second to detect defects.`,
+    whyMatters:`<strong>Packaging is the New Bottleneck:</strong> Advanced AI chip packages (CoWoS) are now as hard to manufacture as the chips themselves. TSMC's CoWoS capacity has become a constraint on NVIDIA GPU shipments, separate from wafer production.`,
+    facts:[
+      { v:'CoWoS', l:'TSMC\'s AI packaging tech' },
+      { v:'<10μm', l:'Bump pitch precision' },
+      { v:'$2–5B', l:'Cost of advanced packaging line' },
+      { v:'100%', l:'Chips tested before shipping' },
+    ],
+    companies:[
+      { flag:'🇹🇼', name:'ASE Technology', ticker:'ASX', sub:'World\'s #1 packaging and testing (OSAT) company' },
+      { flag:'🇺🇸', name:'Amkor Technology', ticker:'AMKR', sub:'#2 OSAT; leading advanced packaging capacity' },
+      { flag:'🇹🇼', name:'SPIL (ASE Group)', ticker:'2325.TW', sub:'Subsidiary of ASE; high-volume packaging' },
+      { flag:'🇺🇸', name:'Kulicke & Soffa', ticker:'KLIC', sub:'Wire bonding and advanced packaging equipment' },
+      { flag:'🇯🇵', name:'Advantest', ticker:'6857.T', sub:'Semiconductor test equipment; ATE systems' },
+      { flag:'🇺🇸', name:'Teradyne', ticker:'TER', sub:'Chip testing equipment; also robotics' },
+      { flag:'🇹🇼', name:'TSMC (CoWoS)', ticker:'TSM', sub:'Offers advanced packaging in-house via CoWoS and SoIC' },
+    ]
+  },
+  {
+    id:12, emoji:'🖥️', name:'Server & System Assembly', cat:'system', color:'#f59e0b', glow:'rgba(245,158,11,0.25)',
+    badge:'Layer 12', subtitle:'Building the AI compute nodes',
+    desc:`Individual chips are assembled into servers — powerful computers that will ultimately train and run AI models. An AI server contains multiple GPUs (e.g., 8x NVIDIA H100), CPUs, memory, NVMe storage, and high-speed networking cards, all mounted on a motherboard in a rack-mountable chassis. The servers must manage enormous power draw (10–70kW per server) and heat. AI server designs are increasingly specialized — NVIDIA's DGX H100 systems are pre-configured AI supercomputers, while ODMs (Original Design Manufacturers) build custom designs for hyperscalers.`,
+    whyMatters:`<strong>Supermicro Moment:</strong> Super Micro Computer became a pivotal company as NVIDIA's GPU shipments ramped — they build AI servers faster than traditional Dell or HPE. Their server revenue grew 5x in one year as data centers ordered GPU clusters.`,
+    facts:[
+      { v:'8–16', l:'GPUs per AI server' },
+      { v:'10–70kW', l:'Power per AI server' },
+      { v:'$200K–$400K', l:'Cost of 8x H100 server' },
+      { v:'~2M', l:'AI servers shipped in 2024' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'Super Micro Computer', ticker:'SMCI', sub:'#1 AI server maker; fastest NVIDIA GPU integration' },
+      { flag:'🇺🇸', name:'Dell Technologies', ticker:'DELL', sub:'PowerEdge AI servers; strong enterprise relationships' },
+      { flag:'🇺🇸', name:'HPE (HP Enterprise)', ticker:'HPE', sub:'ProLiant and Cray AI systems; HPC focus' },
+      { flag:'🇹🇼', name:'Quanta Computer', ticker:'2382.TW', sub:'ODM for Meta, Google, Microsoft hyperscaler servers' },
+      { flag:'🇹🇼', name:'Wiwynn (Wistron)', ticker:'6669.TW', sub:'ODM AI servers for Meta and Microsoft' },
+      { flag:'🇹🇼', name:'Foxconn (Hon Hai)', ticker:'2317.TW', sub:'Large-scale server assembly; NVIDIA partner' },
+      { flag:'🇺🇸', name:'NVIDIA (DGX/HGX)', ticker:'NVDA', sub:'DGX SuperPOD reference design; GPU server platform' },
+    ]
+  },
+  {
+    id:13, emoji:'🌐', name:'Networking & Interconnect', cat:'system', color:'#06b6d4', glow:'rgba(6,182,212,0.25)',
+    badge:'Layer 13', subtitle:'Connecting thousands of GPUs',
+    desc:`Training GPT-4 required ~25,000 GPUs working in parallel. These GPUs must communicate at enormous speeds — moving terabytes of model weights and gradients between nodes. InfiniBand (NVIDIA's network protocol, 400Gb/s) and high-speed Ethernet (RoCE, 400G–800G) are the arteries of an AI data center. Within a server, NVLink interconnects multiple GPUs. The "scale-out" network between servers is just as critical as the chips themselves — a bottleneck here means thousands of expensive GPUs sit idle. Networking can represent 15–20% of total AI cluster cost.`,
+    whyMatters:`<strong>NVIDIA's Full Stack Lock-In:</strong> NVIDIA acquired Mellanox (InfiniBand) for $6.9B in 2020. This means customers buying NVIDIA GPUs often also buy NVIDIA networking — giving NVIDIA a grip on 60–70% of AI data center networking.`,
+    facts:[
+      { v:'400Gb/s', l:'InfiniBand NDR speed' },
+      { v:'25,000+', l:'GPUs in GPT-4 cluster' },
+      { v:'15–20%', l:'Networking % of cluster cost' },
+      { v:'$6.9B', l:'NVIDIA paid for Mellanox' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'NVIDIA (Mellanox)', ticker:'NVDA', sub:'InfiniBand networking; dominant in AI cluster networking' },
+      { flag:'🇺🇸', name:'Broadcom', ticker:'AVGO', sub:'Tomahawk/Jericho Ethernet switch chips; RoCE networking' },
+      { flag:'🇺🇸', name:'Marvell Technology', ticker:'MRVL', sub:'Custom optical interconnect DSPs for hyperscalers' },
+      { flag:'🇺🇸', name:'Arista Networks', ticker:'ANET', sub:'Ethernet switches used in AI data centers' },
+      { flag:'🇺🇸', name:'Cisco Systems', ticker:'CSCO', sub:'Enterprise networking; Ethernet infrastructure' },
+      { flag:'🇺🇸', name:'Coherent (II-VI)', ticker:'COHR', sub:'Optical transceivers for long-distance data center links' },
+      { flag:'🇺🇸', name:'Lumentum', ticker:'LITE', sub:'Optical components for data center interconnects' },
+    ]
+  },
+  {
+    id:14, emoji:'❄️', name:'Data Center Power & Cooling', cat:'system', color:'#10b981', glow:'rgba(16,185,129,0.25)',
+    badge:'Layer 14', subtitle:'Power for AI\'s insatiable appetite',
+    desc:`AI data centers consume staggering amounts of electricity. A single NVIDIA H100 GPU draws 700W. A cluster of 10,000 H100s needs 70MW — enough to power 50,000 homes. By 2030, AI data centers globally could consume 1,000 TWh/year, rivaling some countries' entire electricity consumption. This has made power infrastructure — from utility-scale transformers to liquid cooling — a critical bottleneck. Traditional air cooling is being replaced by liquid cooling and direct-to-chip cooling. Data centers are now being co-located next to power plants and even nuclear facilities.`,
+    whyMatters:`<strong>Power is the New Constraint:</strong> Microsoft, Google, and Amazon are all signing deals with nuclear power operators (including new SMR plants) specifically to power AI data centers. Electricity availability, not chip supply, may be the binding constraint for AI scaling by 2026–2027.`,
+    facts:[
+      { v:'700W', l:'Per NVIDIA H100 GPU' },
+      { v:'100MW+', l:'Power per hyperscale campus' },
+      { v:'1.2–1.5', l:'PUE target (Power Usage Effectiveness)' },
+      { v:'$10B+', l:'Annual data center power spend' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'Vertiv Holdings', ticker:'VRT', sub:'Liquid cooling, UPS, power infrastructure for AI data centers' },
+      { flag:'🇫🇷', name:'Schneider Electric', ticker:'SU.PA', sub:'Power distribution and data center management systems' },
+      { flag:'🇺🇸', name:'Eaton Corporation', ticker:'ETN', sub:'Electrical systems, UPS, power quality for data centers' },
+      { flag:'🇺🇸', name:'Bloom Energy', ticker:'BE', sub:'Fuel cells for on-site data center power generation' },
+      { flag:'🇺🇸', name:'Constellation Energy', ticker:'CEG', sub:'Nuclear power; Microsoft signed 20-yr nuclear deal' },
+      { flag:'🇺🇸', name:'GE Vernova', ticker:'GEV', sub:'Gas turbines and grid infrastructure for data center power' },
+      { flag:'🇳🇱', name:'Asetek', ticker:'ASETEK', sub:'Liquid cooling systems for AI servers' },
+    ]
+  },
+  {
+    id:15, emoji:'☁️', name:'Cloud Hyperscalers & Data Centers', cat:'system', color:'#3b82f6', glow:'rgba(59,130,246,0.25)',
+    badge:'Layer 15', subtitle:'Operating AI at scale',
+    desc:`Hyperscalers are the companies that build, own, and operate the massive data centers where AI is trained and served. They purchase tens of thousands of NVIDIA GPUs, network them together, and offer compute as a cloud service. Microsoft Azure runs OpenAI's models. AWS trains Amazon Bedrock models and serves third-party AI APIs. Google Cloud trains Gemini and offers TPU-based compute. These companies also design their own AI chips (Layer 10) to reduce dependence on NVIDIA and lower costs. The hyperscalers are collectively spending $200B+ per year on AI infrastructure capex.`,
+    whyMatters:`<strong>$200B Capex Wave:</strong> In 2024–2025, Microsoft, Google, Amazon, and Meta each announced $50–100B annual AI infrastructure spending plans. This represents the largest capital investment cycle in technology history, dwarfing the dot-com bubble in real terms.`,
+    facts:[
+      { v:'$200B+', l:'Combined AI capex (2025)' },
+      { v:'~1M', l:'NVIDIA GPUs at Microsoft' },
+      { v:'~30%', l:'AI % of cloud revenue growth' },
+      { v:'3 companies', l:'Control 65% of cloud market' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'Microsoft Azure', ticker:'MSFT', sub:'#2 cloud; exclusive OpenAI partner; $80B AI capex planned' },
+      { flag:'🇺🇸', name:'Amazon AWS', ticker:'AMZN', sub:'#1 cloud by revenue; Bedrock, SageMaker, Trainium chips' },
+      { flag:'🇺🇸', name:'Google Cloud', ticker:'GOOGL', sub:'#3 cloud; TPUs, Gemini, Vertex AI platform' },
+      { flag:'🇺🇸', name:'Meta Platforms', ticker:'META', sub:'Not a cloud provider; ~350K GPUs for internal AI R&D' },
+      { flag:'🇺🇸', name:'Oracle Cloud', ticker:'ORCL', sub:'Fastest-growing; large GPU cluster wins (OpenAI partnership)' },
+      { flag:'🇺🇸', name:'CoreWeave', ticker:'CRWV', sub:'GPU-specialized cloud; NVIDIA-backed; H100/B200 clusters' },
+      { flag:'🇸🇬', name:'Equinix', ticker:'EQIX', sub:'Global data center colocation REIT; AI interconnect hubs' },
+      { flag:'🇺🇸', name:'Digital Realty', ticker:'DLR', sub:'Data center REIT; leasing to hyperscalers' },
+    ]
+  },
+  {
+    id:16, emoji:'🤖', name:'AI Models & Consumer Applications', cat:'system', color:'#ec4899', glow:'rgba(236,72,153,0.25)',
+    badge:'Layer 16', subtitle:'Where humans meet AI',
+    desc:`This is the final layer — the AI software models and consumer applications that run on all the hardware above. Large Language Models (LLMs) like GPT-4, Gemini, and Claude are trained on thousands of GPUs for months, then deployed to serve hundreds of millions of users. The software stack includes ML frameworks (PyTorch, JAX), model serving infrastructure (Triton), and developer APIs. Consumer applications — AI assistants, code completion, image generation, enterprise copilots — represent the commercial return on the entire semiconductor supply chain. A single query to ChatGPT traces back through every layer in this roadmap.`,
+    whyMatters:`<strong>The Inference Economy:</strong> Training gets the headlines, but inference (running models for users) is where most compute spending will migrate. A single ChatGPT query may cost ~$0.01 in compute — with billions of queries per day, inference is becoming the largest GPU workload, reshaping which chips and architectures win.`,
+    facts:[
+      { v:'$0.01', l:'Est. cost per ChatGPT query' },
+      { v:'100M+', l:'ChatGPT weekly active users' },
+      { v:'~3 months', l:'To train GPT-4 class model' },
+      { v:'Inference', l:'Now >Training compute spend' },
+    ],
+    companies:[
+      { flag:'🇺🇸', name:'OpenAI', ticker:'Private', sub:'GPT-4/4o/o1; ChatGPT; API; Microsoft-backed' },
+      { flag:'🇺🇸', name:'Anthropic', ticker:'Private', sub:'Claude series; Amazon-backed; constitutional AI' },
+      { flag:'🇺🇸', name:'Google DeepMind', ticker:'GOOGL', sub:'Gemini, Gemma; AlphaFold; research powerhouse' },
+      { flag:'🇺🇸', name:'Meta AI', ticker:'META', sub:'Llama (open source); open model leader; self-hosted AI' },
+      { flag:'🇺🇸', name:'xAI (Elon Musk)', ticker:'Private', sub:'Grok; built 100K GPU cluster in 100 days' },
+      { flag:'🇨🇳', name:'DeepSeek', ticker:'Private', sub:'R1 model; shocked industry with efficiency claims' },
+      { flag:'🇫🇷', name:'Mistral AI', ticker:'Private', sub:'European open-weight model leader' },
+      { flag:'🇺🇸', name:'Hugging Face', ticker:'Private', sub:'ML model hub; democratizing AI model access' },
+      { flag:'🇺🇸', name:'Midjourney', ticker:'Private', sub:'Image generation leader; ~$300M revenue, no funding' },
+      { flag:'🇺🇸', name:'Scale AI', ticker:'Private', sub:'Data labeling and RLHF; trains models used by all above' },
+    ]
+  },
+];
+
+// ── Render ──────────────────────────────────────────────────────
+function renderPipeline(filter='all') {
+  const container = document.getElementById('pipeline');
+  container.innerHTML = '';
+
+  STAGES.forEach((s, i) => {
+    if (filter !== 'all' && s.cat !== filter) return;
+
+    const div = document.createElement('div');
+    div.className = 'stage';
+    div.style.setProperty('--stage-color', s.color);
+    div.style.setProperty('--stage-glow', s.glow);
+    div.id = `stage-${s.id}`;
+    div.onclick = () => selectStage(s);
+
+    const topCos = s.companies.slice(0, 5).map(c =>
+      `<span class="co-chip featured">${c.flag} ${c.name.split(' ')[0]}</span>`
+    ).join('') + (s.companies.length > 5
+      ? `<span class="co-chip">+${s.companies.length - 5} more</span>`
+      : '');
+
+    div.innerHTML = `
+      <div class="connector"></div>
+      <div class="stage-left">
+        <div class="stage-num">${s.emoji}</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <div>
+            <div class="stage-title">${s.name}</div>
+            <div class="stage-subtitle">${s.subtitle}</div>
+          </div>
+          <span class="stage-badge">${s.badge}</span>
+        </div>
+        <div class="stage-companies">${topCos}</div>
+      </div>`;
+
+    container.appendChild(div);
+  });
+
+  // auto-select first
+  selectStage(STAGES[0]);
+}
+
+function selectStage(s) {
+  document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById(`stage-${s.id}`);
+  if (el) {
+    el.classList.add('active');
+    el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  const factsHTML = s.facts.map(f => `
+    <div class="fact-box">
+      <div class="fv" style="color:${s.color}">${f.v}</div>
+      <div class="fl">${f.l}</div>
+    </div>`).join('');
+
+  const companiesHTML = s.companies.map(c => `
+    <div class="company-item">
+      <div class="ci-flag">${c.flag}</div>
+      <div>
+        <div class="ci-name">${c.name}</div>
+        <div class="ci-sub">${c.sub}</div>
+      </div>
+      <div class="ci-ticker" style="--stage-color:${s.color}">${c.ticker}</div>
+    </div>`).join('');
+
+  document.getElementById('panelContent').innerHTML = `
+    <div class="panel-inner">
+      <div class="panel-stage-icon">${s.emoji}</div>
+      <div class="panel-stage-name">${s.name}</div>
+      <div class="panel-stage-cat" style="--stage-color:${s.color}">${s.badge} · ${s.subtitle}</div>
+      <p class="panel-desc">${s.desc}</p>
+
+      <div class="panel-section">
+        <div class="panel-section-title">Key Numbers</div>
+        <div class="fact-grid">${factsHTML}</div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-section-title">Why This Layer Matters</div>
+        <div class="why-box"><p>${s.whyMatters}</p></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-section-title">Key Companies (${s.companies.length})</div>
+        <div class="company-list">${companiesHTML}</div>
+      </div>
+    </div>`;
+}
+
+function filterStages(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderPipeline(cat);
+}
+
+renderPipeline();
+</script>
+</body>
+</html>
